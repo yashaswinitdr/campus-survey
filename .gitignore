@@ -1,0 +1,15 @@
+# Local settings with passwords
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Test tools and their reports
+tests/node_modules/
+tests/test-results/
+tests/playwright-report/
+
+# Selenium build output and report
+selenium-tests/target/

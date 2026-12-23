@@ -1,0 +1,104 @@
+/* Custom styles to enhance existing Tailwind classes */
+:root {
+  --primary-blue: #3b82f6;
+  --primary-green: #22c55e;
+  --primary-red: #ef4444;
+  --hover-transition: all 0.3s ease;
+}
+
+/* Form enhancement styles */
+.form-input-enhanced {
+  @apply border p-2 rounded;
+  transition: var(--hover-transition);
+  border-color: #e5e7eb;
+}
+
+.form-input-enhanced:focus {
+  @apply ring-2 ring-blue-300;
+  border-color: var(--primary-blue);
+  outline: none;
+}
+
+/* Card and container styles */
+.survey-container {
+  @apply max-w-2xl mx-auto p-6;
+  background: white;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+/* Button enhancements */
+.btn-primary {
+  @apply bg-blue-500 text-white px-6 py-2 rounded;
+  transition: var(--hover-transition);
+}
+
+.btn-primary:hover {
+  @apply bg-blue-600;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  @apply bg-gray-500 text-white px-6 py-2 rounded;
+  transition: var(--hover-transition);
+}
+
+.btn-secondary:hover {
+  @apply bg-gray-600;
+  transform: translateY(-1px);
+}
+
+/* Table enhancements */
+.table-enhanced {
+  @apply min-w-full bg-white border;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-enhanced th {
+  @apply bg-gray-50 text-gray-700 font-semibold p-3;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.table-enhanced td {
+  @apply p-3 border-t;
+}
+
+.table-enhanced tr:hover {
+  @apply bg-gray-50;
+}
+
+/* Modal enhancements */
+.modal-overlay {
+  @apply fixed inset-0 bg-black bg-opacity-50;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  @apply relative bg-white rounded-lg p-8 max-w-2xl w-full mx-4;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Checkbox and Radio enhancements */
+.custom-checkbox {
+  @apply mr-2 rounded;
+  accent-color: var(--primary-blue);
+}
+
+.custom-radio {
+  @apply mr-2;
+  accent-color: var(--primary-blue);
+}
+
+/* Animation classes */
+.fade-enter {
+  opacity: 0;
+}
+
+.fade-enter-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-to {
+  opacity: 1;
+}

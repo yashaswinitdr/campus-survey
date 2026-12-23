@@ -1,0 +1,378 @@
+{
+  "info": {
+    "name": "Campus Survey API",
+    "description": "Run in order: the first request creates the survey that later requests use, and the last ones delete it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create a survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "const survey = pm.response.json();",
+              "pm.test(\"Location points to the new survey\", () =>",
+              "  pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(`/api/surveys/${survey.id}$`)));",
+              "pm.collectionVariables.set(\"surveyId\", survey.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Sampleville\",\n  \"state\": \"VA\",\n  \"zip\": \"12345\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": \"OTHER\",\n  \"likelihood\": \"LIKELY\",\n  \"comments\": \"ok\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get the survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"data was saved\", () => pm.expect(pm.response.json().email).to.eql(\"postman@example.com\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys/{{surveyId}}"
+      }
+    },
+    {
+      "name": "List contains the survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const id = pm.collectionVariables.get(\"surveyId\");",
+              "pm.test(\"survey is in the list\", () => pm.expect(pm.response.json().map((s) => s.id)).to.include(id));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys"
+      }
+    },
+    {
+      "name": "Update the survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"city changed\", () => pm.expect(pm.response.json().city).to.eql(\"Editedtown\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys/{{surveyId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Editedtown\",\n  \"state\": \"VA\",\n  \"zip\": \"12345\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": \"OTHER\",\n  \"likelihood\": \"LIKELY\",\n  \"comments\": \"ok\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create with an existing id makes a new survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+              "const survey = pm.response.json();",
+              "pm.test(\"a different id is used\", () =>",
+              "  pm.expect(survey.id).to.not.eql(pm.collectionVariables.get(\"surveyId\")));",
+              "pm.collectionVariables.set(\"secondId\", survey.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Overwritten\",\n  \"state\": \"VA\",\n  \"zip\": \"12345\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": \"OTHER\",\n  \"likelihood\": \"LIKELY\",\n  \"comments\": \"ok\",\n  \"id\": {{surveyId}}\n}"
+        }
+      }
+    },
+    {
+      "name": "The original survey is unchanged",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"city is still the edited one\", () => pm.expect(pm.response.json().city).to.eql(\"Editedtown\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys/{{surveyId}}"
+      }
+    },
+    {
+      "name": "Reject a bad ZIP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"message is shown for zip\", () => pm.expect(pm.response.json().errors.zip).to.eql(\"ZIP must be 5 digits\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Sampleville\",\n  \"state\": \"VA\",\n  \"zip\": \"12\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": \"OTHER\",\n  \"likelihood\": \"LIKELY\",\n  \"comments\": \"ok\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Reject unanswered required choices",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"message is shown for interestSource\", () => pm.expect(pm.response.json().errors.interestSource).to.eql(\"Please choose one option\"));",
+              "pm.test(\"message is shown for likelihood\", () => pm.expect(pm.response.json().errors.likelihood).to.eql(\"Please choose one option\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Sampleville\",\n  \"state\": \"VA\",\n  \"zip\": \"12345\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": null,\n  \"likelihood\": null,\n  \"comments\": \"ok\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Reject a 256-character comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"message is shown for comments\", () => pm.expect(pm.response.json().errors.comments).to.eql(\"Comments must be 255 characters or fewer\"));"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"longComment\", \"a\".repeat(256));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Sampleville\",\n  \"state\": \"VA\",\n  \"zip\": \"12345\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": \"OTHER\",\n  \"likelihood\": \"LIKELY\",\n  \"comments\": \"{{longComment}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get a missing survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys/999999999"
+      }
+    },
+    {
+      "name": "Update a missing survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/surveys/999999999",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Test\",\n  \"streetAddress\": \"1 Example Street\",\n  \"city\": \"Sampleville\",\n  \"state\": \"VA\",\n  \"zip\": \"12345\",\n  \"phone\": \"5550100001\",\n  \"email\": \"postman@example.com\",\n  \"surveyDate\": \"2026-12-21\",\n  \"likedMost\": [\n    \"Campus\"\n  ],\n  \"interestSource\": \"OTHER\",\n  \"likelihood\": \"LIKELY\",\n  \"comments\": \"ok\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete the survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys/{{surveyId}}"
+      }
+    },
+    {
+      "name": "Delete it again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys/{{surveyId}}"
+      }
+    },
+    {
+      "name": "Clean up the second survey",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/surveys/{{secondId}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "surveyId",
+      "value": ""
+    },
+    {
+      "key": "secondId",
+      "value": ""
+    }
+  ]
+}

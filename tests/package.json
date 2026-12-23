@@ -1,0 +1,13 @@
+{
+  "name": "campus-survey-tests",
+  "private": true,
+  "scripts": {
+    "test:api": "newman run postman/campus-survey.postman_collection.json",
+    "test:ui": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "newman": "^6.2.3"
+  }
+}

@@ -1,0 +1,12 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Campus Survey">
+    <listeners>
+        <listener class-name="com.survey.ui.support.ReportListener"/>
+    </listeners>
+    <test name="UI tests">
+        <classes>
+            <class name="com.survey.ui.tests.FormValidationTest"/>
+            <class name="com.survey.ui.tests.SurveyCrudTest"/>
+        </classes>
+    </test>
+</suite>

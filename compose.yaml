@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: campus-survey-mysql
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      # 127.0.0.1 keeps the database reachable from this computer only
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - campus-survey-data:/var/lib/mysql
+    healthcheck:
+      # -h 127.0.0.1 waits for the real server, not the temporary one used during first setup
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  campus-survey-data:
